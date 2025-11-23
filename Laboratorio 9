@@ -1,0 +1,139 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <cstdlib>
+
+using namespace std;
+
+const int TAM = 101;
+
+// insertar usando direccionamiento abierto
+void insertar(int tabla[], int x) {
+    int pos = x % TAM;
+    while (tabla[pos] != -1) {
+        pos = (pos + 1) % TAM;
+    }
+    tabla[pos] = x;
+}
+
+// buscar un valor
+bool buscar(int tabla[], int x) {
+    int pos = x % TAM;
+    int intentos = 0;
+
+    while (tabla[pos] != -1 && intentos < TAM) {
+        if (tabla[pos] == x) {
+            return true;
+        }
+        pos = (pos + 1) % TAM;
+        intentos++;
+    }
+    return false;
+}
+
+// eliminar 
+void eliminar(int tabla[], int x) {
+    int pos = x % TAM;
+    int intentos = 0;
+
+    while (tabla[pos] != -1 && intentos < TAM) {
+        if (tabla[pos] == x) {
+            tabla[pos] = -2;
+            return;
+        }
+        pos = (pos + 1) % TAM;
+        intentos++;
+    }
+}
+
+// mostrar tabla hash
+void mostrarTabla(int tabla[]) {
+    for (int i = 0; i < TAM; i++) {
+        if (tabla[i] >= 0) {
+            cout << "[" << i << "] -> " << tabla[i] << endl;
+        }
+    }
+}
+
+// cargar archivo linea por linea
+void cargarArchivo(int tabla[], const char* nombre) {
+    ifstream archivo(nombre);
+    int x;
+
+    if (!archivo.is_open()) {
+        cout << "No se pudo abrir el archivo" << endl;
+        exit(1);
+    }
+
+    while (archivo >> x) {
+        insertar(tabla, x);
+    }
+
+    archivo.close();
+}
+
+// estadisticas basicas
+void estadisticas(int tabla[]) {
+    int ocupados = 0;
+
+    for (int i = 0; i < TAM; i++) {
+        if (tabla[i] >= 0) ocupados++;
+    }
+
+    cout << "Entradas ocupadas: " << ocupados << endl;
+    cout << "Entradas libres: " << TAM - ocupados << endl;
+}
+
+int main(int argc, char* argv[]) {
+
+    if (argc != 3) {
+        cout << "Uso: ./lab9 opcion archivo" << endl;
+        cout << "Opciones: L C D E" << endl;
+        return 0;
+    }
+
+    char opcion = argv[1][0];
+    char* archivo = argv[2];
+
+    int tabla[TAM];
+
+    // inicializar tabla
+    for (int i = 0; i < TAM; i++) {
+        tabla[i] = -1;
+    }
+
+    cargarArchivo(tabla, archivo);
+
+    if (opcion == 'L') {
+        cout << "Contenido tabla hash:" << endl;
+        mostrarTabla(tabla);
+    }
+    else if (opcion == 'C') {
+        int x;
+        cout << "Ingrese valor a buscar: ";
+        cin >> x;
+
+        if (buscar(tabla, x)) {
+            cout << "El valor SI se encuentra" << endl;
+        } else {
+            cout << "El valor NO se encuentra" << endl;
+        }
+    }
+    else if (opcion == 'D') {
+        int x;
+        cout << "Ingrese valor a eliminar: ";
+        cin >> x;
+
+        eliminar(tabla, x);
+        cout << "Valor eliminado si existia" << endl;
+    }
+    else if (opcion == 'E') {
+        cout << "Estadisticas:" << endl;
+        estadisticas(tabla);
+    }
+    else {
+        cout << "Opcion no valida" << endl;
+    }
+
+    return 0;
+}
